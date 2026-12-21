@@ -15,9 +15,9 @@ export const CLUE_TEXT = {
   drawer: "Log page: 'Safe: hour, then the tide mark.'",
   clock: "Clock stopped at 7:10, when the bell drowned.",
   gauge: "Tide gauge red mark: 9, where water stopped.",
-  chart: "Tide table: SAFE, PORTHOLE, DOOR, CLOCK.",
+  chart: "Tide table lists heights. Read high to low.",
   safe: "Safe note: 'Key sleeps under the rug.'",
-  lamp: "Violet numerals: safe 6, porthole 8, door 1, clock 3.",
+  lamp: "Violet numerals glow on four named things.",
   door: "Keypad scratch: 'Read the tide, not the numbers.'",
 };
 
@@ -57,7 +57,7 @@ export function examineHotspot(state, id) {
       return;
     case "chart":
       addClue(state, "chart");
-      say(state, "Tide table, high water to low: SAFE, PORTHOLE, DOOR, CLOCK. Underneath: 'the sea keeps the order.'");
+      say(state, "Tide table: four places, four heights, no order given. Underneath, in pencil: 'read high water to low. The sea keeps the order.'");
       sfx.click();
       return;
     case "rug":
@@ -153,6 +153,10 @@ export function useSafe(state, digit) {
     return;
   }
   state.safeEntry.push(digit);
+  // The dial physically turns until the chosen digit meets the pointer.
+  let target = -(digit / 10) * Math.PI * 2;
+  while (target > state.safeDialAngle) target -= Math.PI * 2;
+  state.safeDialSpin = { from: state.safeDialAngle, to: target, at: performance.now() };
   sfx.dialTurn();
   if (state.safeEntry.length < 3) return;
   if (state.safeEntry.join() === SAFE_CODE.join()) {
@@ -220,7 +224,7 @@ export function useLamp(state) {
       state.lensFitted = true;
       state.uvRevealed = true;
       addClue(state, "lamp");
-      say(state, "The violet lens clicks home — and the room changes its story. Glowing numerals: 6 on the safe, 8 on the porthole, 1 on the door, 3 on the clock. 'Read the tide, not the numbers.'");
+      say(state, "The violet lens clicks home — and the room changes its story. A numeral glows on each of four things the tide table names. Match them by height, high water to low.");
       sfx.lampHum();
       setTimeout(() => sfx.bell(), 300);
       progress(state);
@@ -298,9 +302,10 @@ function submitDoorCode(state) {
     return;
   }
   state.wrongTries++;
+  state.keypadWrong++;
   state.keypadEntry = "";
   state.shakeUntil = performance.now() + 380;
-  const tries = state.wrongTries % 3 === 0;
+  const tries = state.keypadWrong % 3 === 0;
   if (tries) {
     state.keypadLockoutUntil = performance.now() + 20000;
     state.airSeconds = Math.max(30, state.airSeconds - 180);
@@ -329,7 +334,7 @@ export function nextHint(state) {
   if (!state.uvRevealed) return "Select the violet lens, then click the lit signal lamp.";
   if (!state.keyFound) return "Violet light makes the rug worth a second look. Click it.";
   if (!state.chainOpen) return "Select the iron chain key, then click the tide door.";
-  return "Numerals: safe 6, porthole 8, door 1, clock 3. The tide table's order is safe, porthole, door, clock — so 6, 8, 1, 3.";
+  return "Sort the tide table by height, high to low, then read the violet numeral on each place in that order. That sequence is the code.";
 }
 
 export function takeHint(state) {

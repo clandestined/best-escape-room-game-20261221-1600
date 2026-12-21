@@ -28,6 +28,7 @@ export function applyShotPreset(state, name) {
     state.grateLifted = true;
     state.inventory = ["crank", "logpage", "screwdriver"];
     state.safeEntry = [7, 2];
+    state.safeDialAngle = -(2 / 10) * Math.PI * 2; // 2 resting at the pointer
     state.panel = "safe";
     say(state, "The safe dial turns with weight. Two digits entered; the tide gauge knows the third.");
     return true;
@@ -46,7 +47,7 @@ export function applyShotPreset(state, name) {
     state.uvRevealed = true;
     state.inventory = ["crank", "logpage", "screwdriver", "fuse", "lens"];
     state.selected = "lens";
-    say(state, "Violet light wakes the writing: 6 on the safe, 8 on the porthole, 1 on the door, 3 on the clock. Read the tide, not the numbers.");
+    say(state, "Violet light wakes the writing: a numeral on each place the tide table names. Match them by height, high water to low.");
     return true;
   }
   if (name === "escape") {
@@ -66,7 +67,7 @@ export function applyShotPreset(state, name) {
     state.escaped = true;
     state.inventory = ["crank", "logpage", "screwdriver", "fuse", "lens", "ironkey"];
     state.airSeconds = 23 * 60 + 40;
-    say(state, "6, 8, 1, 3 — safe, porthole, door, clock, high water to low. The tide door opens on dawn.");
+    say(state, "High water to low, numeral by numeral — the tide door opens on dawn.");
     return true;
   }
   return false;

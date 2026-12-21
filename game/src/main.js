@@ -67,7 +67,7 @@ function handlePanelClick(x, y) {
     return;
   }
   if (state.panel === "safe") {
-    const digit = safeDigitAt(x, y);
+    const digit = safeDigitAt(x, y, state.safeDialAngle);
     if (digit !== null) useSafe(state, digit);
     return;
   }

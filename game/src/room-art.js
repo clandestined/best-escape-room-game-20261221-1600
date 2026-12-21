@@ -178,7 +178,7 @@ function drawWallsAndFloor(ctx, state, t) {
   for (let x = 0; x < 1280; x += 92) {
     ctx.beginPath(); ctx.moveTo(x, 592); ctx.lineTo(x - 18, 648); ctx.stroke();
   }
-  const waterLevel = 648 - Math.min(30, (3600 - state.airSeconds) / 90);
+  const waterLevel = 648 - Math.min(38, 10 + (3600 - state.airSeconds) / 48);
   ctx.fillStyle = "rgba(38,120,138,0.45)";
   ctx.beginPath();
   ctx.moveTo(0, 648);
@@ -365,7 +365,6 @@ function drawPortholeAndGauge(ctx, state, t) {
   }
   ctx.fillStyle = "rgba(38,120,138,0.55)";
   ctx.fillRect(608, 292 - 9 * 18, 40, 9 * 18 + 20);
-  plate(ctx, 598, 324, "TIDE", 64);
   ctx.restore();
 }
 
@@ -424,23 +423,22 @@ function drawTideChart(ctx) {
   ctx.fillText("read high water to low", 0, -62);
   ctx.strokeStyle = "rgba(49,69,78,0.5)";
   ctx.beginPath(); ctx.moveTo(-72, -50); ctx.lineTo(72, -50); ctx.stroke();
+  // Shuffled on purpose: the player sorts by height, the chart does not.
   const rows = [
-    ["1st", "SAFE", "9.1 m"],
-    ["2nd", "PORTHOLE", "8.4 m"],
-    ["3rd", "DOOR", "7.7 m"],
-    ["4th", "CLOCK", "6.9 m"],
+    ["DOOR", "7.7 m"],
+    ["SAFE", "9.1 m"],
+    ["CLOCK", "6.9 m"],
+    ["PORTHOLE", "8.4 m"],
   ];
   ctx.font = "bold 12.5px Georgia, serif";
   rows.forEach((row, i) => {
     const y = -22 + i * 34;
     ctx.textAlign = "left";
-    ctx.fillStyle = "#7a4a20";
-    ctx.fillText(row[0], -72, y);
     ctx.fillStyle = "#22363f";
-    ctx.fillText(row[1], -36, y);
+    ctx.fillText(row[0], -72, y);
     ctx.textAlign = "right";
     ctx.fillStyle = "#2e6b7a";
-    ctx.fillText(row[2], 72, y);
+    ctx.fillText(row[1], 72, y);
   });
   ctx.font = "italic 12px Georgia, serif";
   ctx.textAlign = "center";
@@ -551,7 +549,7 @@ function drawWinchAndGrate(ctx, state) {
     ctx.lineWidth = 2;
     ctx.strokeRect(708, 456, 16, 16);
   }
-  plate(ctx, 606, 514, "WINCH", 118);
+  // No plate here: the winch speaks for itself, plates are for locks.
   // Chain from drum to grate.
   ctx.strokeStyle = "rgba(20,34,40,0.9)";
   ctx.lineWidth = 4;
@@ -672,7 +670,7 @@ function drawFuseBoxAndLamp(ctx, state, t) {
     ctx.font = "bold 22px Georgia, serif";
     ctx.fillText("⚡", 1038, 196);
   }
-  plate(ctx, 986, 248, "FUSE BOX", 104);
+  // The box already says FUSES; a second plate only shouts.
   // Signal lamp on its shelf.
   ctx.fillStyle = "#4a3220";
   ctx.fillRect(978, 392, 130, 12);
@@ -877,8 +875,8 @@ function drawUvNumerals(ctx, state, t) {
   ctx.font = "bold 44px Georgia, serif";
   ctx.textAlign = "center";
   // Four numerals, one on each thing the tide table names.
-  ctx.fillText("6", 879, 330);   // safe
-  ctx.fillText("8", 502, 112);   // porthole
+  ctx.fillText("6", 826, 382);   // on the safe's own door frame
+  ctx.fillText("8", 398, 224);   // on the porthole's brass ring
   ctx.fillText("1", 1197, 252);  // door, above its keypad
   ctx.fillText("3", 722, 232);   // clock, below its face
   ctx.font = "italic bold 19px Georgia, serif";
@@ -945,20 +943,20 @@ export function drawRoom(ctx, state, t) {
   drawDoor(ctx, state, t);
   drawUvNumerals(ctx, state, t);
   // Hanging bulb, swinging a little too much for a still room.
-  const sway = Math.sin(t / 1700) * 14;
+  const sway = Math.sin(t / 1700) * 12;
   ctx.strokeStyle = "#101e24";
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(640, 58);
-  ctx.lineTo(640 + sway, 128);
+  ctx.moveTo(372, 58);
+  ctx.lineTo(372 + sway, 128);
   ctx.stroke();
-  const bulbGlow = ctx.createRadialGradient(640 + sway, 140, 4, 640 + sway, 140, 190);
+  const bulbGlow = ctx.createRadialGradient(372 + sway, 140, 4, 372 + sway, 140, 190);
   bulbGlow.addColorStop(0, "rgba(255,220,150,0.34)");
   bulbGlow.addColorStop(1, "rgba(255,220,150,0)");
   ctx.fillStyle = bulbGlow;
-  ctx.fillRect(430, 58, 420, 300);
+  ctx.fillRect(162, 58, 420, 300);
   ctx.fillStyle = "#ffe2a0";
-  ctx.beginPath(); ctx.arc(640 + sway, 140, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(372 + sway, 140, 11, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = BRASS_DARK;
   ctx.lineWidth = 3;
   ctx.stroke();

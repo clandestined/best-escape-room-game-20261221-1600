@@ -117,9 +117,9 @@ export function drawHud(ctx, state, muted) {
   ctx.fillStyle = "#f3d489";
   ctx.font = "bold 24px Georgia, serif";
   ctx.fillText("THE TIDE VAULT", 18, 22);
-  ctx.fillStyle = "rgba(232,220,192,0.85)";
-  ctx.font = "italic 13px Georgia, serif";
-  ctx.fillText("3 locks · 9 clues · 60 minutes of air", 18, 45);
+  ctx.fillStyle = "#f3d489";
+  ctx.font = "bold italic 15px Georgia, serif";
+  ctx.fillText("3 LOCKS · 9 CLUES · 60 MINUTES OF AIR", 18, 45);
   // Objective, centred where the eye lands first.
   ctx.textAlign = "center";
   ctx.fillStyle = BONE;

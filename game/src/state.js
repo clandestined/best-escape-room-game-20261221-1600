@@ -25,6 +25,9 @@ export function freshState() {
     clues: new Set(),
     hintsUsed: 0,
     wrongTries: 0,
+    keypadWrong: 0, // separate: safe mistakes never punish the door
+    safeDialAngle: 0,
+    safeDialSpin: null, // {from, to, at} rotary dial turning to the pointer
     // Lock 1: the desk drawer, three symbol dials.
     drawerSymbols: ["bell", "wave", "moon"],
     drawerOpen: false,
@@ -88,7 +91,7 @@ export function currentObjective(state) {
   if (state.escaped) return "Out. The tide lets go of the door.";
   if (!state.drawerOpen) return "Lock 1: three symbols, in the window's order.";
   if (!state.crankFitted) return "Fit the crank to the winch. Lift the grate.";
-  if (!state.safeOpen) return "Lock 2: hour, minute-hand, tide mark.";
+  if (!state.safeOpen) return "Lock 2: the log page knows the dial's story.";
   if (!state.fuseBoxOpen) return "Open the fuse box with what the grate hid.";
   if (!state.fuseFitted) return "Seat the fuse. Wake the signal lamp.";
   if (!state.uvRevealed) return "What does violet light show that daylight hides?";

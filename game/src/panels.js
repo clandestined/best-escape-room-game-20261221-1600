@@ -91,13 +91,14 @@ export function safeDialCenter() {
   return { x: 560, y: 352, r: 108 };
 }
 
-export function safeDigitAt(px, py) {
+export function safeDigitAt(px, py, dialAngle = 0) {
   const { x, y, r } = safeDialCenter();
   const dx = px - x, dy = py - y;
   const dist = Math.hypot(dx, dy);
   if (dist < r * 0.42 || dist > r * 1.12) return null;
-  let angle = Math.atan2(dy, dx) + Math.PI / 2;
-  if (angle < 0) angle += Math.PI * 2;
+  // The labels rotate with the dial, so un-rotate the click to name one.
+  let angle = Math.atan2(dy, dx) + Math.PI / 2 - dialAngle;
+  angle = ((angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
   return Math.round((angle / (Math.PI * 2)) * 10) % 10;
 }
 
@@ -116,8 +117,16 @@ function drawSafePanel(ctx, state) {
   ctx.font = "bold 30px Georgia, serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  // Ease the dial toward the pointer with a heavy, ratcheted turn.
+  if (state.safeDialSpin) {
+    const age = Math.min(1, (performance.now() - state.safeDialSpin.at) / 520);
+    const ease = 1 - Math.pow(1 - age, 3);
+    state.safeDialAngle = state.safeDialSpin.from
+      + (state.safeDialSpin.to - state.safeDialSpin.from) * ease;
+    if (age >= 1) state.safeDialSpin = null;
+  }
   for (let n = 0; n < 10; n++) {
-    const a = (n / 10) * Math.PI * 2 - Math.PI / 2;
+    const a = (n / 10) * Math.PI * 2 - Math.PI / 2 + state.safeDialAngle;
     const entered = state.safeEntry.includes(n);
     ctx.fillStyle = entered ? "#9fe8c9" : BONE;
     ctx.fillText(String(n), x + Math.cos(a) * (r - 26), y + Math.sin(a) * (r - 26));
