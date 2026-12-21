@@ -1,0 +1,30 @@
+/* The Tide Vault: full-viewport stage, the canvas carries the whole room. */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #04141a;
+}
+#stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(120% 90% at 50% 30%, #0a2e38 0%, #04141a 70%);
+}
+#room {
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  display: block;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+}
+#status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
