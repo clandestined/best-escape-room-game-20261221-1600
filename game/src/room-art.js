@@ -191,6 +191,13 @@ function drawWallsAndFloor(ctx, state, t) {
   ctx.strokeStyle = "rgba(170,230,240,0.5)";
   ctx.lineWidth = 1.5;
   ctx.stroke();
+  // Lamplight and brass, reflected in the water at the furniture's feet.
+  ctx.fillStyle = "rgba(255,196,92,0.20)";
+  for (const [rx, rw] of [[300, 90], [830, 120], [1150, 80]]) {
+    ctx.beginPath();
+    ctx.ellipse(rx, Math.min(642, waterLevel + 12), rw / 2, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 function drawStainedGlass(ctx, t) {
@@ -437,8 +444,10 @@ function drawTideChart(ctx) {
     ctx.fillStyle = "#22363f";
     ctx.fillText(row[0], -72, y);
     ctx.textAlign = "right";
-    ctx.fillStyle = "#2e6b7a";
+    ctx.fillStyle = "#1d5a6b";
+    ctx.font = "bold 16px Georgia, serif";
     ctx.fillText(row[1], 72, y);
+    ctx.font = "bold 12.5px Georgia, serif";
   });
   ctx.font = "italic 12px Georgia, serif";
   ctx.textAlign = "center";

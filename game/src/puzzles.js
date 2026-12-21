@@ -12,7 +12,7 @@ export const DOOR_CODE = "6813"; // safe, porthole, door, clock — tide table o
 export const CLUE_TEXT = {
   glass: "Stained glass, left to right: WAVE, MOON, BELL.",
   logbook: "Logbook: 'Drawer keeps the window's order.'",
-  drawer: "Log page: 'Safe: hour, then the tide mark.'",
+  drawer: "Log page: short hand, long hand, red mark.",
   clock: "Clock stopped at 7:10, when the bell drowned.",
   gauge: "Tide gauge red mark: 9, where water stopped.",
   chart: "Tide table lists heights. Read high to low.",
@@ -108,7 +108,7 @@ export function useDrawer(state, dialIndex) {
     addClue(state, "drawer");
     giveItem(state, "crank", 230, 458);
     giveItem(state, "logpage", 230, 458);
-    say(state, "Wave, moon, bell — the drawer sighs open. A crank handle and a torn log page: 'Safe turns to the hour the bell drowned, then the tide mark where she stopped.'");
+    say(state, "Wave, moon, bell — the drawer sighs open. A crank handle and a torn log page: 'Safe: read the number under the short hand, then the long hand, then the red mark.'");
     sfx.clunk();
     progress(state);
   }
@@ -143,6 +143,7 @@ export function useWinch(state) {
 }
 
 export function useSafe(state, digit) {
+  if (state.safePending) return; // the last digit is still turning home
   if (state.safeOpen) {
     say(state, "The safe stands open: fuse and lens taken, the keeper's note read.");
     return;
@@ -160,14 +161,19 @@ export function useSafe(state, digit) {
   sfx.dialTurn();
   if (state.safeEntry.length < 3) return;
   if (state.safeEntry.join() === SAFE_CODE.join()) {
-    state.safeOpen = true;
-    state.panel = null;
-    addClue(state, "safe");
-    giveItem(state, "fuse", 879, 408);
-    giveItem(state, "lens", 879, 408);
-    say(state, "7, 2, 9 — hour, minute-hand, tide mark. The safe opens: a glass fuse, a violet lens, and a note. 'Key sleeps under the rug, where violet light can find it.'");
-    sfx.clunk();
-    progress(state);
+    // Let the dial finish its turn to the last digit before the door swings.
+    state.safePending = true;
+    setTimeout(() => {
+      state.safePending = false;
+      state.safeOpen = true;
+      state.panel = null;
+      addClue(state, "safe");
+      giveItem(state, "fuse", 879, 408);
+      giveItem(state, "lens", 879, 408);
+      say(state, "Short hand, long hand, red mark — the safe opens: a glass fuse, a violet lens, and a note. 'Key sleeps under the rug, where violet light can find it.'");
+      sfx.clunk();
+      progress(state);
+    }, 620);
   } else {
     state.safeEntry = [];
     state.wrongTries++;
@@ -308,7 +314,14 @@ function submitDoorCode(state) {
   const tries = state.keypadWrong % 3 === 0;
   if (tries) {
     state.keypadLockoutUntil = performance.now() + 20000;
-    state.airSeconds = Math.max(30, state.airSeconds - 180);
+    state.airSeconds = Math.max(0, state.airSeconds - 180);
+    if (state.airSeconds <= 0) {
+      state.drowned = true;
+      state.panel = "lose";
+      say(state, "The last of the air goes to the water. The room keeps its locks.");
+      sfx.bell();
+      return;
+    }
     say(state, "Wrong. The keypad locks for twenty seconds and the room drinks three minutes of your air. Guessing is expensive here.");
   } else {
     say(state, "Wrong code. The door does not argue; it just stays shut, and the water listens.");
@@ -323,12 +336,12 @@ export function hintReady(state) {
 }
 
 export function nextHint(state) {
-  if (!state.clues.has("glass")) return "Look at the stained glass first. The keeper hung the answer in plain sight.";
+  if (!state.clues.has("glass") && !state.drawerOpen) return "Look at the stained glass first. The keeper hung the answer in plain sight.";
   if (!state.drawerOpen) return "The drawer dials want the window's order, left to right: wave, moon, bell.";
   if (!state.crankFitted) return "Select the crank handle in your inventory, then click the winch.";
   if (!state.grateLifted) return "Click the winch again to haul the grate up.";
   if (!hasItem(state, "screwdriver")) return "The lifted grate's sump is holding something. Click the grate.";
-  if (!state.safeOpen) return "Safe dial: the clock's hour, its minute-hand number, then the red tide mark. 7, 2, 9.";
+  if (!state.safeOpen) return "Safe dial: the number under the clock's short hand, then its long hand, then the gauge's red mark.";
   if (!state.fuseBoxOpen) return "Select the screwdriver, then click the fuse box.";
   if (!state.fuseFitted) return "Select the glass fuse, then click the open fuse box.";
   if (!state.uvRevealed) return "Select the violet lens, then click the lit signal lamp.";

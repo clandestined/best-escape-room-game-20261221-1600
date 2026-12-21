@@ -17,7 +17,7 @@ export function applyShotPreset(state, name) {
     state.inventory = ["crank", "logpage", "screwdriver"];
     state.selected = "screwdriver";
     state.hover = "safe";
-    say(state, "Wave, moon, bell opened the drawer. The log page points at the safe: hour, minute-hand, tide mark.");
+    say(state, "Wave, moon, bell opened the drawer. The log page: short hand, long hand, red mark — the safe dial is next.");
     return true;
   }
   if (name === "dial") {

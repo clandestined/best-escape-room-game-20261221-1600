@@ -160,7 +160,7 @@ function drawSafePanel(ctx, state) {
   ctx.fillStyle = BONE;
   ctx.font = "italic 16px Georgia, serif";
   const lines = state.clues.has("drawer")
-    ? ["'Safe turns to the hour", "the bell drowned, then", "the tide mark where", "she stopped.'"]
+    ? ["'Read the number under", "the short hand, then", "the long hand, then", "the red mark.'"]
     : ["The dial wants three", "digits. The room knows", "them; you have not", "asked it yet."];
   lines.forEach((line, i) => ctx.fillText(line, 810, 366 + i * 26));
   ctx.restore();

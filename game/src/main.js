@@ -102,6 +102,11 @@ canvas.addEventListener("pointermove", (event) => {
 
 canvas.addEventListener("pointerdown", (event) => {
   const { x, y } = toRoomCoords(event);
+  // Once the room has won or lost, only Play Again answers.
+  if (state.escaped || state.drowned) {
+    handlePanelClick(x, y);
+    return;
+  }
   state.ripples.push({ x, y, at: performance.now() });
   if (state.ripples.length > 6) state.ripples.shift();
   if (inButton(HINT_BUTTON, x, y)) { takeHint(state); return; }
@@ -122,7 +127,7 @@ canvas.addEventListener("pointerdown", (event) => {
       state.selected = state.selected === id ? null : id;
       sfx.click();
       if (id === "logpage" && state.selected === id) {
-        say(state, "Torn log page: 'Safe turns to the hour the bell drowned, then the tide mark where she stopped.'");
+        say(state, "Torn log page: 'Safe: read the number under the short hand, then the long hand, then the red mark.'");
       }
     }
     return;
@@ -136,6 +141,7 @@ canvas.addEventListener("pointerdown", (event) => {
 
 window.addEventListener("keydown", (event) => {
   const key = event.key;
+  if (state.escaped || state.drowned) return; // Play Again is a click, not a key
   if (key === "Escape") {
     state.panel = null;
     return;
