@@ -107,6 +107,7 @@ canvas.addEventListener("pointerdown", (event) => {
     handlePanelClick(x, y);
     return;
   }
+  if (state.safePending) return; // let the dial finish its turn
   state.ripples.push({ x, y, at: performance.now() });
   if (state.ripples.length > 6) state.ripples.shift();
   if (inButton(HINT_BUTTON, x, y)) { takeHint(state); return; }
@@ -142,6 +143,7 @@ canvas.addEventListener("pointerdown", (event) => {
 window.addEventListener("keydown", (event) => {
   const key = event.key;
   if (state.escaped || state.drowned) return; // Play Again is a click, not a key
+  if (state.safePending) return; // Esc and J wait for the dial
   if (key === "Escape") {
     state.panel = null;
     return;

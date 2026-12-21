@@ -165,6 +165,7 @@ export function useSafe(state, digit) {
     state.safePending = true;
     setTimeout(() => {
       state.safePending = false;
+      if (state.drowned || state.escaped) return; // the room ended mid-turn
       state.safeOpen = true;
       state.panel = null;
       addClue(state, "safe");
